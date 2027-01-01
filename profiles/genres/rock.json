@@ -1,0 +1,79 @@
+{
+  "name": "rock",
+  "version": 2,
+  "description": "Solid rhythm, a lead that sits clearly in front, and a short natural room.",
+  "roles": {
+    "rhythm_guitar": {
+      "lowest_note_hz": 49,
+      "high_pass_max_hz": 70,
+      "check_mud": true,
+      "max_peak_db": 5,
+      "compress_above_spread_db": 7,
+      "max_compression_db": 2,
+      "attack_ms": 25,
+      "release_ms": 140,
+      "reverb_send_db": -5
+    },
+    "lead_guitar": {
+      "lowest_note_hz": 49,
+      "high_pass_max_hz": 100,
+      "check_mud": false,
+      "max_peak_db": 5,
+      "compress_above_spread_db": 5.5,
+      "max_compression_db": 3,
+      "attack_ms": 18,
+      "release_ms": 140,
+      "reverb_send_db": 0
+    },
+    "acoustic_guitar": {
+      "lowest_note_hz": 62,
+      "high_pass_max_hz": 80,
+      "check_mud": true,
+      "max_peak_db": 7,
+      "compress_above_spread_db": 6,
+      "max_compression_db": 3,
+      "attack_ms": 20,
+      "release_ms": 150,
+      "reverb_send_db": -3
+    },
+    "saxophone": {
+      "lowest_note_hz": 62,
+      "high_pass_max_hz": 100,
+      "check_mud": false,
+      "max_peak_db": 4,
+      "compress_above_spread_db": 6,
+      "max_compression_db": 3,
+      "attack_ms": 15,
+      "release_ms": 140,
+      "reverb_send_db": 0
+    },
+    "other": {
+      "lowest_note_hz": 30,
+      "high_pass_max_hz": 40,
+      "check_mud": true,
+      "max_peak_db": 5,
+      "compress_above_spread_db": 8,
+      "max_compression_db": 2,
+      "attack_ms": 25,
+      "release_ms": 180,
+      "reverb_send_db": -4
+    }
+  },
+  "mud_tolerance_db": 3,
+  "harsh_tolerance_db": 3.5,
+  "max_tone_cut_db": 3,
+  "focus_lu": 2,
+  "presence_gap_db": 3,
+  "max_masking_cut_db": 2.5,
+  "pair_pan": 0.35,
+  "doubles_pan": 0.85,
+  "second_mic_db": -12,
+  "far_mic_db": -11,
+  "di_db": -14,
+  "reverb_below_mix_lu": 18,
+  "room_size": 0.45,
+  "damping": 0.55,
+  "predelay_ms": 20,
+  "ride_amount": 0.5,
+  "darker_db": 0
+}

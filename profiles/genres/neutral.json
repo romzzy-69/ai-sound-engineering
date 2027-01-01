@@ -1,0 +1,78 @@
+{
+  "name": "neutral",
+  "version": 2,
+  "description": "Conservative starting point for any or unknown style.",
+  "roles": {
+    "rhythm_guitar": {
+      "lowest_note_hz": 49,
+      "high_pass_max_hz": 65,
+      "check_mud": true,
+      "max_peak_db": 4,
+      "compress_above_spread_db": 7,
+      "max_compression_db": 2,
+      "attack_ms": 25,
+      "release_ms": 180,
+      "reverb_send_db": -4
+    },
+    "lead_guitar": {
+      "lowest_note_hz": 49,
+      "high_pass_max_hz": 90,
+      "check_mud": false,
+      "max_peak_db": 4,
+      "compress_above_spread_db": 6,
+      "max_compression_db": 2.5,
+      "attack_ms": 20,
+      "release_ms": 160,
+      "reverb_send_db": 0
+    },
+    "acoustic_guitar": {
+      "lowest_note_hz": 62,
+      "high_pass_max_hz": 70,
+      "check_mud": true,
+      "max_peak_db": 6,
+      "compress_above_spread_db": 7,
+      "max_compression_db": 2.5,
+      "attack_ms": 25,
+      "release_ms": 180,
+      "reverb_send_db": -2
+    },
+    "saxophone": {
+      "lowest_note_hz": 62,
+      "high_pass_max_hz": 90,
+      "check_mud": false,
+      "max_peak_db": 3,
+      "compress_above_spread_db": 7,
+      "max_compression_db": 2.5,
+      "attack_ms": 20,
+      "release_ms": 180,
+      "reverb_send_db": 0
+    },
+    "other": {
+      "lowest_note_hz": 30,
+      "high_pass_max_hz": 40,
+      "check_mud": true,
+      "max_peak_db": 4,
+      "compress_above_spread_db": 8,
+      "max_compression_db": 2,
+      "attack_ms": 25,
+      "release_ms": 180,
+      "reverb_send_db": -3
+    }
+  },
+  "mud_tolerance_db": 4,
+  "harsh_tolerance_db": 4,
+  "max_tone_cut_db": 2,
+  "focus_lu": 1.5,
+  "presence_gap_db": 2,
+  "max_masking_cut_db": 1.5,
+  "pair_pan": 0.25,
+  "doubles_pan": 0.7,
+  "second_mic_db": -12,
+  "far_mic_db": -9,
+  "di_db": -14,
+  "reverb_below_mix_lu": 20,
+  "room_size": 0.4,
+  "damping": 0.5,
+  "predelay_ms": 15,
+  "darker_db": 1
+}

@@ -1,0 +1,86 @@
+{
+  "name": "ai-sound-engineering",
+  "productName": "AI Sound Engineering",
+  "version": "0.0.0",
+  "description": "Local mixing and mastering for real recorded music",
+  "author": "AI Sound Engineering contributors",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "main": "dist/electron/main.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && node build/electron.mjs",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "e2e": "npm run build && playwright test",
+    "engine": "node build/engine.mjs",
+    "dist": "npm run build && npm run engine && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^6.0.3",
+    "@fontsource/barlow-semi-condensed": "^6.0.3",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "org.aisoundengineering.desktop",
+    "productName": "AI Sound Engineering",
+    "copyright": "GPL-3.0-or-later",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/electron/**",
+      "dist/renderer/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/engine/aimix",
+        "to": "engine"
+      },
+      {
+        "from": "../../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../../docs/third-party-licences.md",
+        "to": "third-party-licences.md"
+      },
+      {
+        "from": "dist/licences",
+        "to": "licences"
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

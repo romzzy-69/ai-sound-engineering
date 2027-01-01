@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+/audio-engine/build/
+/audio-engine/dist/
+# Recordings and renders stay out of version control
+*.wav
+*.flac
+*.aif
+*.aiff
+/sessions/
+/recordings/
+node_modules/
+/apps/desktop/dist/
+/apps/desktop/release/

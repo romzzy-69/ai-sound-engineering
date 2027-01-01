@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind listening test</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#c9ccd1, #43474e); --accent: light-dark(#1d5fa8, #7db4f0); }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+  button { font: inherit; padding: .6rem 1.1rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+  .listen button { flex: 1; font-size: 1.25rem; padding: 1.25rem; }
+  input[type=range] { width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Blind listening test</h1>
+
+<section id="intro">
+  <p>You will hear two versions of the same music at the same loudness, called A and B. They swap places at random. Switch between them as often as you like, then pick the one you would rather listen to.</p>
+  <p>One version is the engine's work. The other has the same balance between tracks and no other processing.</p>
+  <div class="row">
+    <button id="test-mix">Test the mix</button>
+    <button id="test-master">Test the master</button>
+  </div>
+</section>
+
+<section id="trial" hidden>
+  <p id="count" aria-live="polite"></p>
+  <div class="row listen">
+    <button id="a" aria-pressed="true">A</button>
+    <button id="b" aria-pressed="false">B</button>
+  </div>
+  <label>Position <input id="seek" type="range" min="0" max="1" step="0.001" value="0"></label>
+  <div class="row"><button id="play">Play</button></div>
+  <p>Which do you prefer? <span id="hint">Listen to both first.</span></p>
+  <div class="row">
+    <button id="pick-a" disabled>Prefer A</button>
+    <button id="pick-none" disabled>No preference</button>
+    <button id="pick-b" disabled>Prefer B</button>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <h2>Result</h2>
+  <p id="verdict"></p>
+  <p id="detail"></p>
+  <div class="row"><button id="again">Run another test</button></div>
+</section>
+<p id="error" role="alert"></p>
+
+<script>
+const TRIALS = 10;
+const $ = id => document.getElementById(id);
+let engineFile, trial, tally, side, heard, players = {}, engineIsA;
+
+function makePlayers() {
+  for (const p of Object.values(players)) { p.pause(); p.removeAttribute('src'); }
+  const files = engineIsA ? { a: engineFile, b: '1.wav' } : { a: '1.wav', b: engineFile };
+  players = {};
+  for (const k of ['a', 'b']) {
+    players[k] = new Audio(files[k]);
+    players[k].loop = true;
+    players[k].onerror = () => { $('error').textContent = 'The audio files could not be loaded. Keep this page in the same folder as its WAV files.'; };
+  }
+  return Promise.all(Object.values(players).map(p => new Promise(done => p.addEventListener('canplay', done, { once: true }))));
+}
+function choose(k) {
+  side = k;
+  const other = players[k === 'a' ? 'b' : 'a'], now = players[k];
+  if (Math.abs(now.currentTime - other.currentTime) > 0.03) now.currentTime = other.currentTime;
+  now.muted = false; other.muted = true;
+  $('a').setAttribute('aria-pressed', k === 'a'); $('b').setAttribute('aria-pressed', k === 'b');
+  markHeard();
+}
+function markHeard() {
+  if (!players[side].paused) heard.add(side);
+  const ready = heard.size === 2;
+  for (const id of ['pick-a', 'pick-none', 'pick-b']) $(id).disabled = !ready;
+  $('hint').hidden = ready;
+}
+function pause() { players.a.pause(); players.b.pause(); $('play').textContent = 'Play'; }
+async function play() {
+  await Promise.all([players.a.play(), players.b.play()]);
+  $('play').textContent = 'Pause'; markHeard();
+}
+async function nextTrial() {
+  engineIsA = Math.random() < 0.5;
+  heard = new Set();
+  $('count').textContent = `Round ${trial + 1} of ${TRIALS}`;
+  await makePlayers();
+  const start = players.a.duration * Math.random() * 0.7;
+  players.a.currentTime = players.b.currentTime = start;
+  choose('a');
+  $('play').textContent = 'Play';
+}
+function start(file) {
+  engineFile = file; trial = 0; tally = { engine: 0, balance: 0, none: 0 };
+  $('intro').hidden = $('result').hidden = true; $('trial').hidden = false;
+  nextTrial();
+}
+function vote(k) {
+  pause();
+  tally[k === 'none' ? 'none' : (k === 'a') === engineIsA ? 'engine' : 'balance']++;
+  if (++trial < TRIALS) nextTrial(); else finish();
+}
+function chance(wins, n) {           // how often a coin would do at least this well
+  let p = 0;
+  for (let k = wins; k <= n; k++) { let c = 1; for (let i = 0; i < k; i++) c = c * (n - i) / (i + 1); p += c; }
+  return p / 2 ** n;
+}
+function finish() {
+  $('trial').hidden = true; $('result').hidden = false;
+  const { engine, balance, none } = tally, n = engine + balance;
+  const clear = n > 0 && chance(Math.max(engine, balance), n) < 0.06;
+  $('verdict').textContent = !clear ? 'No clear preference.' : engine > balance
+    ? 'You clearly preferred the engine.' : 'You clearly preferred the plain balance. The engine made it worse for you.';
+  $('detail').textContent = `Engine: ${engine}. Plain balance: ${balance}. No preference: ${none}. `
+    + 'One listener and one song is a small sample, so repeat this with other songs and other people.';
+}
+$('test-mix').onclick = () => start('2.wav');
+$('test-master').onclick = () => start('3.wav');
+$('a').onclick = () => choose('a');
+$('b').onclick = () => choose('b');
+$('play').onclick = () => players.a.paused ? play() : pause();
+$('seek').oninput = e => { players.a.currentTime = players.b.currentTime = e.target.value * players.a.duration; };
+setInterval(() => { if (players.a && players.a.duration) $('seek').value = players.a.currentTime / players.a.duration; }, 250);
+$('pick-a').onclick = () => vote('a');
+$('pick-b').onclick = () => vote('b');
+$('pick-none').onclick = () => vote('none');
+$('again').onclick = () => { $('result').hidden = true; $('intro').hidden = false; };
+</script>
+</body>
+</html>

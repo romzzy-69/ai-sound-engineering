@@ -1,0 +1,13 @@
+{
+  "name": "conservative",
+  "version": 2,
+  "description": "Dynamic, at the level streaming services play songs. Aims for -14 LUFS but stops early instead of limiting hard.",
+  "target_lufs": -14,
+  "ceiling_dbtp": -1,
+  "max_limiting_db": 5,
+  "limiter_release_ms": 150,
+  "glue_above_spread_db": 6,
+  "max_glue_db": 2,
+  "max_peak_db": 6,
+  "max_tone_db": 3
+}

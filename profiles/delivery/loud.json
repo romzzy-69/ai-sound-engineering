@@ -1,0 +1,13 @@
+{
+  "name": "loud",
+  "version": 2,
+  "description": "Dense and close to chart loudness. Aims for -10 LUFS and accepts more limiting.",
+  "target_lufs": -10,
+  "ceiling_dbtp": -1,
+  "max_limiting_db": 6.5,
+  "limiter_release_ms": 100,
+  "glue_above_spread_db": 4,
+  "max_glue_db": 2.5,
+  "max_peak_db": 6,
+  "max_tone_db": 3.5
+}

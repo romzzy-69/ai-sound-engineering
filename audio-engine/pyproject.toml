@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aimix-engine"
+version = "0.4.0"
+description = "Local, deterministic mixing and mastering engine for recorded music"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+dependencies = [
+    "numpy>=2.3",
+    "scipy>=1.16",
+    "numba>=0.63",
+    "soundfile>=0.13",
+    "soxr>=1.0",
+    "pydantic>=2.12",
+]
+
+[project.optional-dependencies]
+# pyloudnorm is only used by the tests, as an independent loudness meter.
+dev = ["pytest>=8", "pytest-xdist>=3", "pyloudnorm>=0.2"]
+# Turns the engine into a program that needs no Python on the computer.
+package = ["pyinstaller>=6.20"]
+
+[project.scripts]
+aimix = "aimix_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-n 4 --dist loadgroup"
+
+[tool.setuptools.package-data]
+aimix_engine = ["blindtest.html"]

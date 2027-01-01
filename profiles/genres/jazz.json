@@ -1,0 +1,79 @@
+{
+  "name": "jazz",
+  "version": 1,
+  "description": "Natural dynamics, real room sound from any distant mics, and very little correction.",
+  "roles": {
+    "rhythm_guitar": {
+      "lowest_note_hz": 49,
+      "high_pass_max_hz": 65,
+      "check_mud": true,
+      "max_peak_db": 4,
+      "compress_above_spread_db": 9,
+      "max_compression_db": 1.5,
+      "attack_ms": 30,
+      "release_ms": 220,
+      "reverb_send_db": -3
+    },
+    "lead_guitar": {
+      "lowest_note_hz": 49,
+      "high_pass_max_hz": 80,
+      "check_mud": false,
+      "max_peak_db": 4,
+      "compress_above_spread_db": 9,
+      "max_compression_db": 2,
+      "attack_ms": 30,
+      "release_ms": 220,
+      "reverb_send_db": 0
+    },
+    "acoustic_guitar": {
+      "lowest_note_hz": 62,
+      "high_pass_max_hz": 65,
+      "check_mud": true,
+      "max_peak_db": 6,
+      "compress_above_spread_db": 9,
+      "max_compression_db": 2,
+      "attack_ms": 30,
+      "release_ms": 220,
+      "reverb_send_db": -2
+    },
+    "saxophone": {
+      "lowest_note_hz": 62,
+      "high_pass_max_hz": 80,
+      "check_mud": false,
+      "max_peak_db": 3,
+      "compress_above_spread_db": 8,
+      "max_compression_db": 2,
+      "attack_ms": 30,
+      "release_ms": 220,
+      "reverb_send_db": 0
+    },
+    "other": {
+      "lowest_note_hz": 30,
+      "high_pass_max_hz": 40,
+      "check_mud": true,
+      "max_peak_db": 4,
+      "compress_above_spread_db": 10,
+      "max_compression_db": 1.5,
+      "attack_ms": 30,
+      "release_ms": 220,
+      "reverb_send_db": -2
+    }
+  },
+  "mud_tolerance_db": 4,
+  "harsh_tolerance_db": 4,
+  "max_tone_cut_db": 2,
+  "focus_lu": 2,
+  "presence_gap_db": 1,
+  "max_masking_cut_db": 1.5,
+  "pair_pan": 0.25,
+  "doubles_pan": 0.6,
+  "second_mic_db": -12,
+  "far_mic_db": -7,
+  "di_db": -14,
+  "reverb_below_mix_lu": 17,
+  "room_size": 0.6,
+  "damping": 0.5,
+  "predelay_ms": 25,
+  "ride_amount": 0.2,
+  "darker_db": 3
+}
