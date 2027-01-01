@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.png" alt="AI Sound Engineering. Your recorded tracks in, a mix and a master out, all on your own computer. By Shevin Sheron." width="100%"></p>
 
 <p align="center">
-  <img alt="Version 0.0.0" src="https://img.shields.io/badge/version-0.0.0-c43d2c">
+  <img alt="Version 0.0.1" src="https://img.shields.io/badge/version-0.0.1-c43d2c">
   <img alt="For Windows" src="https://img.shields.io/badge/Windows-64--bit-2a62b8">
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-2c8658">
   <a href="LICENSE"><img alt="Licence: GPL 3.0 or later" src="https://img.shields.io/badge/licence-GPL--3.0--or--later-b27a00"></a>

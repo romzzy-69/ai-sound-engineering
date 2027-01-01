@@ -192,8 +192,22 @@ def test_musicians_in_one_room_stay_apart(tmp_path):
     ("Bass Guitar", "bass"), ("Bass-Active DI", "bass"), ("Bass Drum", "kick"), ("Upright Bass", "double_bass"),
     ("Synth Bass", "bass"), ("Vocals-Banjo-Proto", "vocals"), ("BGV L", "backing_vocals"), ("Harmony Guitar", "rhythm_guitar"),
     ("Electric Piano", "keyboard"), ("Fiddle", "violin"), ("OH_R", "cymbals"), ("Tom1", "toms"), ("Drums Room", "drum_kit"),
-    ("Room-AR70", "room"), ("Banjo Room", "banjo"), ("Audio 1", "other")])
+    ("Room-AR70", "room"), ("Banjo Room", "banjo"), ("Audio 1", "other"),
+    ("guitar_electric_lead", "lead_guitar"), ("Guitar Lead", "lead_guitar"), ("GtrLead", "lead_guitar"), ("EGtr Solo", "lead_guitar"),
+    ("Lead Electric Guitar", "lead_guitar"), ("Gtr 2 Solo", "lead_guitar"), ("Guitar DI Lead", "lead_guitar"),
+    ("guitar_electric_rhythm_l", "rhythm_guitar"), ("guitar_leader", "rhythm_guitar"),
+    ("bass_guitar_lead", "bass"), ("BassGtrSolo", "bass"), ("ac_gtr_lead", "acoustic_guitar"), ("ac_gtr_2_solo", "acoustic_guitar"),
+    ("guitar_acoustic_solo", "acoustic_guitar"), ("guitar_lead_vox", "vocals"), ("synth_lead", "keyboard"), ("keys_solo", "keyboard")])
 def test_names_are_read_sensibly(name, role):
     from pathlib import Path
 
     assert identify._named(identify.words(Path(f"{name}.wav")))[0] == role
+
+
+@pytest.mark.parametrize("name,label,sure", [
+    ("guitar_electric_lead", "Lead Guitar", True), ("Gtr Lead L", "Lead Guitar L", True),
+    ("Rhythm Electric Guitar", "Rhythm Guitar", True), ("Electric Guitar", "Guitar", False), ("Guitar 2", "Guitar", False)])
+def test_only_unclear_guitars_are_asked_about(name, label, sure):
+    from pathlib import Path
+
+    assert identify._named(identify.words(Path(f"{name}.wav")))[1:] == (label, sure)
