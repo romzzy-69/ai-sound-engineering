@@ -80,15 +80,14 @@ With Gemini, the app shows you the exact text before the first request, checks e
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[Your recordings] --> B[Timeline]
-    B --> C[Measure]
-    C --> D[Plan]
-    W[Your style and words] --> D
-    D --> E[Check limits]
-    E --> F[Mix]
-    F --> G[Master]
-    G -. ask for a change .-> W
+flowchart TD
+    A[Your recordings on the timeline] --> B[Measure every recording]
+    W[Your style and words] --> C[Plan the settings]
+    B --> C
+    C --> D[Check against hard limits]
+    D --> E[Mix]
+    E --> F[Master]
+    F -. ask for a change .-> W
 ```
 
 1. **Measure.** The engine listens to every recording: loudness, tone, dynamics, and which microphones recorded the same instrument.
