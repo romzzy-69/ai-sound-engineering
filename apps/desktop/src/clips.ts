@@ -166,9 +166,10 @@ export const SHAPE_PER_S = 100
 
 // --- bars and beats
 
-/** Quarter notes a minute, and the time signature. Only for drawing and snapping: the recordings are never stretched to fit. */
+/** Quarter notes a minute, and the time signature. Only for drawing, snapping and the metronome: the recordings are never stretched to fit. */
 export interface Tempo { bpm: number; beats: number; note: number }
-const beatOf = (t: Tempo) => 60 / t.bpm * 4 / t.note
+/** Seconds from one beat to the next. */
+export const beatOf = (t: Tempo) => 60 / t.bpm * 4 / t.note
 
 /** "3.2" is the second beat of the third bar. */
 export function barAt(s: number, tempo: Tempo): string {

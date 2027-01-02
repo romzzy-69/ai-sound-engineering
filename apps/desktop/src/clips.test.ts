@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  barAt, begin, canSplit, duplicate, endOf, finish, heard, hold, lines, move, paste, readTime, remove, resume, snap, split, together, trim, writeTime, type Lane,
+  barAt, beatOf, begin, canSplit, duplicate, endOf, finish, heard, hold, lines, move, paste, readTime, remove, resume, snap, split, together, trim, writeTime, type Lane,
 } from './clips'
 
 const lane = (id: string, duration: number, clips: [number, number, number][] | null = null, group = id): Lane =>
@@ -88,6 +88,7 @@ describe('cutting and placing', () => {
     const common = { bpm: 120, beats: 4, note: 4 }
     expect([0, 1.9, 2, 4.5].map(s => barAt(s, common))).toEqual(['1.1', '1.4', '2.1', '3.2'])
     expect(barAt(1.5, { bpm: 120, beats: 6, note: 8 })).toBe('2.1')
+    expect([beatOf(common), beatOf({ bpm: 120, beats: 6, note: 8 })]).toEqual([0.5, 0.25])
     const { step, lines: found } = lines(common, 80, 0, 4) // a bar is 160 pixels and a beat 40
     expect([step, found.filter(l => l.main).map(l => l.at), found.length]).toEqual([0.5, [0, 2, 4], 9])
     expect(lines(common, 0.5, 0, 1800).lines.length).toBeLessThan(80) // far out, only some bars are drawn

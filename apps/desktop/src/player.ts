@@ -5,10 +5,14 @@ import { decode, parseWav, type WavFormat } from './wav'
 /** offsetS is where it starts in the song. fromS and toS play only that stretch of the file. */
 export interface Source { url: string; group: string | null; offsetS: number; gainDb: number; fromS?: number; toS?: number }
 export type GroupGain = (group: string | null) => number
+/** A metronome: seconds between clicks, and how many of them make a bar. Only for listening. */
+export interface Click { every: number; bar: number }
 
 const PIECE_S = 1
 const AHEAD_S = 4
 const FADE_S = 0.005 // at a cut, so it cannot click. The engine does the same.
+const CLICK_S = 0.05
+const CLICK_PEAK = 0.5 // of full scale, whatever the level of the tracks
 export const dbGain = (db: number) => 10 ** (db / 20)
 
 const headers = new Map<string, Promise<WavFormat>>()
@@ -45,6 +49,16 @@ function soften(channels: Float32Array[], first: number, began: number, end: num
   }
 }
 
+/** A short, dry tick. The first beat of a bar is higher and louder. */
+function tick(ctx: BaseAudioContext, first: boolean): AudioBuffer {
+  const buffer = ctx.createBuffer(1, Math.round(CLICK_S * ctx.sampleRate), ctx.sampleRate), data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) {
+    const t = i / ctx.sampleRate
+    data[i] = (first ? 1 : 0.6) * Math.sin(2 * Math.PI * (first ? 1800 : 1200) * t) * Math.exp(-t / 0.009) * (1 - i / data.length)
+  }
+  return buffer
+}
+
 /** One set of files playing together from one position. */
 export class Deck {
   readonly output: GainNode
@@ -55,6 +69,8 @@ export class Deck {
   private stopped = false
   private startedAt = 0
   private from = 0
+  private click: { every: number; bar: number; next: number; sounds: AudioBuffer[]; to: GainNode } | null = null
+  private clicks = new Map<AudioBufferSourceNode, number>()
 
   constructor(private ctx: BaseAudioContext, private sources: Source[], private onError: (error: Error) => void = () => {}) {
     this.output = ctx.createGain()
@@ -125,6 +141,7 @@ export class Deck {
     this.startedAt = Math.round(at * this.ctx.sampleRate) / this.ctx.sampleRate
     scheduleFirst()
     const more = () => {
+      this.addClicks()
       for (const track of this.tracks) {
         this.read(track, this.position + AHEAD_S).then(ready => ready.forEach(play => play()),
           error => { if (!this.stopped) this.onError(error) })
@@ -132,6 +149,29 @@ export class Deck {
     }
     more()
     this.timer = setInterval(more, 250)
+  }
+
+  /** Turns the metronome on, off or to another tempo. Call it after start(). */
+  setClick(click: Click | null, gain: number): void {
+    for (const [node, when] of this.clicks) if (when > this.ctx.currentTime) { node.onended = null; node.stop(); node.disconnect(); this.clicks.delete(node) }
+    this.click = null
+    if (!click) return
+    const to = this.ctx.createGain()
+    to.gain.value = gain
+    to.connect(this.output)
+    this.click = { ...click, next: Math.ceil(this.position / click.every - 1e-6), sounds: [tick(this.ctx, true), tick(this.ctx, false)], to }
+    this.addClicks()
+  }
+
+  private addClicks(): void {
+    for (const c = this.click; c && c.next * c.every < this.position + AHEAD_S; c.next++) {
+      const node = this.ctx.createBufferSource(), when = Math.max(0, this.startedAt + c.next * c.every - this.from)
+      node.buffer = c.sounds[c.next % c.bar ? 1 : 0]
+      node.connect(c.to)
+      node.onended = () => { node.disconnect(); this.clicks.delete(node) }
+      this.clicks.set(node, when)
+      node.start(when)
+    }
   }
 
   get position(): number { return this.from + Math.max(0, this.ctx.currentTime - this.startedAt) }
@@ -147,8 +187,9 @@ export class Deck {
     this.output.gain.linearRampToValueAtTime(0, at + fade)
     setTimeout(() => {
       this.stopped = true
-      for (const node of this.pieces.keys()) { node.onended = null; node.stop(); node.disconnect() }
+      for (const node of [...this.pieces.keys(), ...this.clicks.keys()]) { node.onended = null; node.stop(); node.disconnect() }
       this.pieces.clear()
+      this.clicks.clear()
       this.output.disconnect()
     }, Math.max(0, at - this.ctx.currentTime + fade) * 1000 + 50)
   }
@@ -163,6 +204,7 @@ export class Player {
   private ticket = 0
   private restingAt = 0
   private volumeValue = 1
+  private click: Click | null = null
   playing = false
 
   constructor(private sampleRate: number, private program: Program,
@@ -212,6 +254,13 @@ export class Player {
     if (this.ctx) this.volumeNode?.gain.setTargetAtTime(value, this.ctx.currentTime, 0.012)
   }
 
+  setClick(click: Click | null): void {
+    this.click = click
+    this.deck?.setClick(click, this.clickGain)
+  }
+  /** The tracks are turned down when there are many. The metronome is not. */
+  private get clickGain(): number { return CLICK_PEAK / dbGain(this.program.levelDb) }
+
   close(): void {
     this.ticket++
     this.playing = false
@@ -245,6 +294,7 @@ export class Player {
       next.output.gain.setValueAtTime(0, at)
       next.output.gain.linearRampToValueAtTime(dbGain(this.program.levelDb), at + 0.02)
       next.start(at, schedule)
+      next.setClick(this.click, this.clickGain)
       this.deck?.stop(at)
       this.deck = next
       this.refreshGroups()

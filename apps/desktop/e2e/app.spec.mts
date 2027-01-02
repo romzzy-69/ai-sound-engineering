@@ -392,6 +392,66 @@ for name, at in (('Rhythm Guitar', 60), ('Lead Guitar', 60), ('Banjo', 66.5), ('
   expect(errors).toEqual([])
 })
 
+test('a metronome to listen along with', async () => {
+  const { app, page, errors } = await launch('metronome')
+  await choose(app, synthetic('metronome', 40))
+  await page.getByRole('button', { name: 'Choose a folder' }).click()
+  await onTimeline(page)
+
+  // Where the clicks fall, and which ones start a bar, rendered without the sound card.
+  const code = buildSync({ entryPoints: [resolve(import.meta.dirname, '../src/player.ts')], bundle: true, format: 'iife',
+                           globalName: 'playerModule', write: false, target: 'es2023' }).outputFiles[0].text
+  const heard = await page.evaluate(async code => {
+    const { Deck } = new Function(`${code}; return playerModule`)() as typeof import('../src/player')
+    const ctx = new OfflineAudioContext(1, 48000 * 3, 48000), deck = new Deck(ctx, [])
+    const schedule = await deck.prepare(1.3, () => 1)
+    deck.output.connect(ctx.destination)
+    deck.start(0, schedule)
+    deck.setClick({ every: 0.5, bar: 4 }, 0.5)
+    const sound = (await ctx.startRendering()).getChannelData(0), found: { at: number; peak: number }[] = []
+    deck.stop()
+    for (let i = 0; i < sound.length; i++) {
+      if (Math.abs(sound[i]) > 1e-3 && (!found.length || i / 48000 - found.at(-1)!.at > 0.1)) found.push({ at: i / 48000, peak: 0 })
+      if (found.length) found.at(-1)!.peak = Math.max(found.at(-1)!.peak, Math.abs(sound[i]))
+    }
+    return found
+  }, code)
+  expect(heard.map(h => Math.round((h.at + 1.3) * 1000) / 1000)).toEqual([1.5, 2, 2.5, 3, 3.5, 4])
+  expect(heard.map(h => h.peak > 0.35)).toEqual([false, true, false, false, false, true])
+  expect(Math.max(...heard.map(h => h.peak))).toBeLessThan(0.5)
+
+  // What the real player asks the sound card for.
+  await page.evaluate(() => {
+    const log: number[] = (window as never as { clicks: number[] }).clicks = [], start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) { if (this.buffer!.duration < 0.06) log.push(when); return start.call(this, when, ...rest) }
+  })
+  const clicks = () => page.evaluate(() => (window as never as { clicks: number[] }).clicks)
+  const forget = () => page.evaluate(() => { (window as never as { clicks: number[] }).clicks.length = 0 })
+  const gap = async () => { const all = await clicks(); return all.length > 2 ? Math.round((all.at(-1)! - all.at(-2)!) * 1000) / 1000 : 0 }
+  const button = page.getByRole('button', { name: 'Metronome' }), tempo = page.getByLabel('Tempo')
+  await tempo.fill('100'); await tempo.press('Enter')
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect.poll(async () => page.getByLabel('Playhead').textContent(), { timeout: 10_000 }).not.toBe('0:00.00')
+  expect(await clicks()).toEqual([]) // silent until it is asked for
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('It is never in your mix.')).toBeVisible()
+  await expect.poll(gap).toBe(0.6)
+  await page.screenshot({ path: resolve(import.meta.dirname, '../dist/shots/metronome.png') })
+  await forget()
+  await tempo.fill('200'); await tempo.press('Enter') // while it plays
+  await expect.poll(gap).toBe(0.3)
+  await page.keyboard.press('c')
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await forget()
+  await page.waitForTimeout(700)
+  expect(await clicks()).toEqual([])
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('files dropped on the timeline, a small window, and a look that is remembered', async () => {
   const source = synthetic('dropped', 40)
   const first = await launch('dropped')

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import {
-  barAt, canSplit, duplicate, endOf, finish, heard, hold, lines, move, paste, readTime, remove, snap, split, together, trim, writeTime,
+  barAt, beatOf, canSplit, duplicate, endOf, finish, heard, hold, lines, move, paste, readTime, remove, snap, split, together, trim, writeTime,
   type Edge, type Held, type Tempo,
 } from './clips'
 import { Icon } from './Icon'
@@ -61,6 +61,7 @@ export function Timeline({ history, onHistory, recordings, engine, start, end: f
   const [snapping, setSnapping] = useState<keyof typeof SNAPS>('clips')
   const [tempo, setTempoNow] = useState(savedTempo)
   const [bpm, setBpm] = useState(String(tempo.bpm))
+  const [clicking, setClicking] = useState(false) // always off at first, so that nobody is surprised by it
   const [volume, setVolume] = useState(1)
   const [area, setArea] = useState<Box | null>(null)
   const [note, setNote] = useState('')
@@ -100,6 +101,8 @@ export function Timeline({ history, onHistory, recordings, engine, start, end: f
   const arrangement = JSON.stringify(saved.map(l => [l.id, l.own, finish(l)]))
   useEffect(() => player.current.setProgram(program(urls)), [arrangement, urls])
   useEffect(() => player.current.refreshGroups(), [solo, mute])
+  useEffect(() => player.current.setClick(clicking ? { every: beatOf(tempo), bar: tempo.beats } : null), [clicking, tempo])
+  const metronome = () => { setClicking(!clicking); setNote(clicking ? '' : 'The metronome follows the tempo you type. It is never in your mix.') }
   const play = async () => {
     if (player.current.playing) return player.current.pause()
     setNote('')
@@ -247,6 +250,7 @@ export function Timeline({ history, onHistory, recordings, engine, start, end: f
       : held_ ? null
       : pressed === 'delete' || pressed === 'backspace' ? erase
       : pressed === 's' ? cut
+      : pressed === 'c' ? metronome
       : pressed === 'home' ? () => goTo(0)
       : pressed === 'escape' ? () => { if (drag.current ?? sweep.current) let_go(false); else setChosen(new Set()) }
       : (pressed === 'arrowleft' || pressed === 'arrowright') && on.tagName !== 'INPUT'
@@ -403,7 +407,9 @@ export function Timeline({ history, onHistory, recordings, engine, start, end: f
         <button {...calm} aria-label="Back to the start" title="Back to the start (Home)" onClick={() => goTo(0)}><Icon name="start" /></button>
         <button {...calm} className="play" aria-label={playing ? 'Pause' : 'Play'} title="Space bar" onClick={() => void play()}><Icon name={playing ? 'pause' : 'play'} /></button>
         <output className="clock" ref={clock} aria-label="Playhead" />
-        <label>Tempo <input type="number" min={30} max={300} step={0.01} value={bpm} title="Only for the ruler and snapping. Your recordings are never stretched."
+        <button {...calm} className="metronome" aria-label="Metronome" aria-pressed={clicking} onClick={metronome}
+          title="Clicks on every beat while you listen here. Never in your mix. (C)"><Icon name="metronome" /><span>Metronome</span></button>
+        <label>Tempo <input type="number" min={30} max={300} step={0.01} value={bpm} title="For the ruler, snapping and the metronome. Your recordings are never stretched."
           onChange={e => { setBpm(e.target.value); const to = Number(e.target.value); if (to >= 30 && to <= 300) setTempo({ ...tempo, bpm: to }) }}
           onBlur={() => setBpm(String(tempo.bpm))} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
         <select aria-label="Time signature" value={`${tempo.beats}/${tempo.note}`}
